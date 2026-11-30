@@ -1,198 +1,317 @@
 import './styles.css';
+import { initTrail } from './trail';
 
-const products = [
+type Grade = 'blue' | 'black' | 'pro';
+
+type Product = {
+  id: string;
+  name: string;
+  color: string;
+  tone: 'black' | 'blue' | 'indigo';
+  grade: Grade;
+  gradeLabel: string;
+  line: string;
+  /** product photo; without one a drawn jeans is shown */
+  photo?: string;
+  /** Stripe Payment Link (https://buy.stripe.com/...) — when set, the buy button becomes active */
+  buyUrl?: string;
+};
+
+const products: Product[] = [
   {
+    id: 'SL-001',
     name: 'SHREDLAB DENIM — BLACK',
     color: 'BLACK WASH',
     tone: 'black',
-    note: 'Relaxed baggy fit · DROP 001',
+    grade: 'black',
+    gradeLabel: 'SCHWARZE LINE',
+    line: 'Für Tage, an denen man den Dreck nicht sehen soll.',
+    photo: './resources/shredlab-black-jeans-gallery.png',
   },
   {
+    id: 'SL-002',
     name: 'SHREDLAB DENIM — BLUE',
     color: 'CLASSIC BLUE',
     tone: 'blue',
-    note: 'Relaxed baggy fit · DROP 001',
+    grade: 'blue',
+    gradeLabel: 'BLAUE LINE',
+    line: 'Der Klassiker. Passt auf jeden Trail und in jede Stadt.',
   },
   {
+    id: 'SL-003',
     name: 'SHREDLAB DENIM — DARK BLUE',
     color: 'DEEP INDIGO',
     tone: 'indigo',
-    note: 'New colour concept · DROP 001',
+    grade: 'pro',
+    gradeLabel: 'PRO LINE',
+    line: 'Die neue Farbe in DROP 001. Für alle, die zuerst droppen.',
   },
 ];
+
+const TIKTOK = 'https://www.tiktok.com/@shredlabclothingofficial';
+
+const sym = (g: Grade) =>
+  g === 'blue' ? '<i class="sym sym-square"></i>' : g === 'black' ? '<i class="sym sym-diamond"></i>' : '<i class="sym sym-diamond"></i><i class="sym sym-diamond"></i>';
+
+const jeans = (tone: string) => `<div class="jeans-shape tone-${tone}"><i></i><b></b></div>`;
+
+const art = (p: Product) =>
+  p.photo ? `<img src="${p.photo}" alt="${p.name} – Vorder- und Rückansicht" loading="lazy">` : jeans(p.tone);
 
 const app = document.querySelector<HTMLDivElement>('#app');
 
 if (app) {
   app.innerHTML = `
-    <div class="announcement"><span>MTB / STREETWEAR</span><span>BUILT TO SHRED.</span><span>DROP 001 — COMING SOON</span></div>
-    <header class="site-header">
-      <a class="wordmark" href="#top" aria-label="SHREDLAB Startseite">SHRED<span>LAB</span><sup>®</sup></a>
-      <button class="menu-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
-      <nav class="main-nav" aria-label="Hauptnavigation">
-        <a href="#drop">DROP 001</a><a href="#categories">CATEGORIES</a><a href="#about">ABOUT US</a><a href="#riders">RIDER CULTURE</a>
+    <a class="skip" href="#drop">Zum Shop springen</a>
+    <header class="topbar">
+      <a class="wordmark" href="#start" aria-label="SHREDLAB Startseite">SHREDLAB<sup>®</sup></a>
+      <p class="topbar-title mono">TRAIL MAP · DROP 001 · SAISON 2026</p>
+      <button class="menu-toggle mono" aria-label="Menü öffnen" aria-expanded="false">KARTE ☰</button>
+      <nav class="main-nav mono" aria-label="Hauptnavigation">
+        <a href="#start"><b>S</b>START</a><a href="#drop"><b>01</b>DROP 001</a><a href="#features"><b>02</b>FEATURES</a><a href="#crew"><b>03</b>CREW</a><a href="#ziel"><b>Z</b>ZIEL</a>
       </nav>
-      <a class="header-cta" href="#drop">EXPLORE DROP <span>↗</span></a>
     </header>
-    <main id="top">
-      <section class="hero">
-        <div class="hero-image" role="img" aria-label="Mountainbiker in einer actionreichen Berglandschaft"></div>
-        <div class="hero-shade"></div>
-        <div class="hero-content">
-          <p class="eyebrow">MADE FOR THE RIDE. BUILT FOR EVERY DAY.</p>
-          <h1>RIDE HARD.<br><span>WEAR SHREDLAB.</span></h1>
-          <p class="hero-copy">MTB attitude. Streetwear identity.<br>Dein nächster Ride beginnt hier.</p>
-          <a class="button button-light" href="#drop">SHOP DROP 001 <span>↘</span></a>
+
+    <main id="map">
+      <section class="station start" id="start" data-side="right">
+        <div class="content-col">
+          <div class="cartouche">
+            <p class="mono kicker">SHREDLAB BIKEPARK · OFFIZIELLE TRAIL MAP</p>
+            <h1>FIND<br>YOUR<br><span>LINE.</span></h1>
+            <p class="lead">MTB attitude. Streetwear identity.<br>Folge der Line nach unten – sie führt dich durch DROP 001.</p>
+            <div class="cartouche-actions">
+              <a class="btn btn-solid" href="#drop">DROP IN <span>↓</span></a>
+              <a class="btn btn-ghost" href="${TIKTOK}" target="_blank" rel="noopener">TIKTOK <span>↗</span></a>
+            </div>
+            <div class="scale mono" aria-hidden="true"><span></span><em>0</em><em>100 m</em><small>Karte nicht maßstabsgetreu</small></div>
+          </div>
         </div>
-        <div class="hero-index"><span>01 / 03</span><span>SHRED YOUR OWN LINE</span></div>
-      </section>
-      <div class="ticker"><div>NO LIMITS&nbsp; ✳ &nbsp;NO FEAR&nbsp; ✳ &nbsp;JUST SHRED&nbsp; ✳ &nbsp;NO LIMITS&nbsp; ✳ &nbsp;NO FEAR&nbsp; ✳ &nbsp;JUST SHRED&nbsp; ✳ &nbsp;</div></div>
-      <section class="drop-intro">
-        <p class="eyebrow dark-eyebrow">THE FIRST RELEASE</p>
-        <h2>SHREDLAB <span>DROP 001</span></h2>
-        <p>MTB FUNCTION. STREETWEAR ATTITUDE.</p>
-        <a class="button button-dark" href="#drop">DISCOVER THE DROP <span>↘</span></a>
-      </section>
-      <section class="category-section section-wrap" id="categories">
-        <div class="section-heading"><div><p class="eyebrow dark-eyebrow">FIND YOUR STYLE</p><h2>SHOP BY <span>CATEGORY</span></h2></div><p class="section-note">MADE FOR THE RIDE.<br>READY FOR EVERY DAY.</p></div>
-        <div class="category-grid">
-          <a class="category-card category-denim" href="#drop"><span>01 / DROP 001</span><strong>BAGGY DENIM</strong><em>EXPLORE ↗</em></a>
-          <a class="category-card category-ride" href="#details"><span>02 / DETAILS</span><strong>RIDE-READY</strong><em>DISCOVER ↗</em></a>
-          <a class="category-card category-brand" href="#about"><span>03 / THE BRAND</span><strong>OUR CULTURE</strong><em>GET TO KNOW US ↗</em></a>
+        <div class="trail-col">
+          <figure class="pinned photo-hero">
+            <img src="./resources/shredlab-hero.png" alt="SHREDLAB Rider springt mit dem Mountainbike über einen Kicker">
+            <figcaption class="mono">FOTO-SPOT · SPRUNG ÜBER DEN KICKER</figcaption>
+          </figure>
+          <div class="wp wp-start" data-alt="1248"><span>START</span><small class="mono">1.248 m</small></div>
+          <svg class="compass" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26"/><path d="M30 6 L36 30 L30 26 L24 30 Z"/><text x="30" y="58">N</text></svg>
         </div>
       </section>
-      <section class="drop-section section-wrap" id="drop">
-        <div class="section-heading"><div><p class="eyebrow dark-eyebrow">FIRST RELEASE / 2026</p><h2>DROP <span>001</span></h2></div><p class="section-note">THE FIRST SHRED.<br>MORE THAN JUST CLOTHING.</p></div>
-        <div class="product-grid">
-          ${products
-            .map(
-              (p, i) => `
-            <article class="product-card product-card-clickable" data-product="${i}" tabindex="0" role="button" aria-label="Produktdetails für ${p.name} öffnen">
-              <div class="product-art ${p.tone}">
-                <span class="product-number">SL — 00${i + 1}</span>
-                <div class="jeans-shape"><i></i><b></b></div>
-                <span class="art-label">SHREDLAB®</span>
-                <span class="coming-tag">COMING SOON</span>
-              </div>
-              <div class="product-info"><div><p class="product-color">${p.color}</p><h3>${p.name}</h3><p class="product-note">${p.note}</p></div><span class="detail-button" aria-hidden="true">↗</span></div>
-            </article>
-          `
-            )
-            .join('')}
+
+      <section class="station" id="drop" data-side="left">
+        <div class="trail-col"><div class="wp" data-alt="940"><span>01</span><small class="mono">940 m</small></div></div>
+        <div class="content-col">
+          <div class="station-head">
+            <p class="mono kicker">STATION 01 · DIE ERSTE KOLLEKTION</p>
+            <h2>DROP <span>001</span></h2>
+            <p>Drei Lines, eine Jeans: Baggy Denim für den Bikepark und alles danach. Jede Farbe hat ihren eigenen Schwierigkeitsgrad.</p>
+          </div>
+          <div class="signs">
+            ${products
+              .map(
+                (p, i) => `
+              <article class="sign" data-product="${i}" tabindex="0" role="button" aria-label="Details zu ${p.name} öffnen">
+                <header class="sign-head grade-${p.grade}">${sym(p.grade)}<span>${p.gradeLabel}</span><em class="mono">${p.id}</em></header>
+                <div class="sign-art tone-${p.tone}">
+                  ${art(p)}
+                  <div class="tape mono" aria-hidden="true"><span>TRAIL CLOSED · ÖFFNET BALD · TRAIL CLOSED · ÖFFNET BALD · TRAIL CLOSED · ÖFFNET BALD</span></div>
+                </div>
+                <div class="sign-body">
+                  <p class="mono sign-color">${p.color}</p>
+                  <h3>${p.name}</h3>
+                  <p>${p.line}</p>
+                  <dl class="stats mono"><div><dt>FIT</dt><dd>BAGGY</dd></div><div><dt>DROP</dt><dd>001</dd></div><div><dt>STATUS</dt><dd>BALD</dd></div></dl>
+                  <span class="sign-cta mono">INFOS ANSEHEN →</span>
+                </div>
+              </article>`
+              )
+              .join('')}
+          </div>
+          <p class="note mono">Produktkonzepte · Fotos, Größen und Preise kommen vor dem Verkaufsstart.</p>
         </div>
-        <p class="preview-note">Produktkonzepte für DROP 001 · Bilder, Größen und Preise werden vor Verkaufsstart ergänzt.</p>
       </section>
-      <section class="manifesto" id="about">
-        <div class="manifesto-image"></div>
-        <div class="manifesto-copy"><p class="eyebrow">MORE THAN A CLOTHING BRAND</p><h2>BUILT TO<br><span>SHRED.</span></h2><p>SHREDLAB verbindet Mountainbike-Kultur mit Streetwear. Gemacht für lange Tage auf dem Trail und jeden Tag danach.</p><a href="#details" class="text-link">GET TO KNOW US <span>↗</span></a></div>
+
+      <section class="station" id="features" data-side="right">
+        <div class="content-col">
+          <div class="station-head">
+            <p class="mono kicker">STATION 02 · TRAIL FEATURES</p>
+            <h2>GEBAUT FÜR<br><span>DIE STRECKE.</span></h2>
+            <p>Jedes Detail der Jeans hat einen Grund – und der Grund liegt auf dem Trail.</p>
+          </div>
+          <ol class="features">
+            <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40 C 6 16, 42 16, 42 40"/><path d="M6 40 H42"/></svg><div><p class="mono">FEATURE · ANLIEGER</p><h3>RELAXED FIT</h3><p>Baggy Schnitt mit Platz für jede Kurve – auf und neben dem Bike.</p></div></li>
+            <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14 H24 V36 H44"/><path d="M24 14 L30 8"/></svg><div><p class="mono">FEATURE · DROP</p><h3>ZIP POCKETS</h3><p>Geplante Reißverschlusstaschen, damit Handy und Schlüssel den Drop überleben.</p></div></li>
+            <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="34" r="6"/><circle cx="28" cy="28" r="8"/><circle cx="40" cy="38" r="4"/></svg><div><p class="mono">FEATURE · STEINFELD</p><h3>ADJUSTABLE HEM</h3><p>Verstellbare Beinabschlüsse: Die Jeans bleibt aus der Kette.</p></div></li>
+          </ol>
+        </div>
+        <div class="trail-col">
+          <div class="wp" data-alt="610"><span>02</span><small class="mono">610 m</small></div>
+        </div>
       </section>
-      <section class="details-section section-wrap" id="details">
-        <p class="eyebrow dark-eyebrow">DESIGNED AROUND THE RIDE</p><h2>FUNCTION MEETS<br><span>STREET STYLE.</span></h2>
-        <div class="detail-points"><div><b>01</b><h3>RELAXED FIT</h3><p>Baggy Silhouette mit Bewegungsfreiheit auf und neben dem Bike.</p></div><div><b>02</b><h3>RIDE-READY DETAILS</h3><p>Geplante Reißverschlusstaschen für sichere Essentials unterwegs.</p></div><div><b>03</b><h3>ADJUST YOUR LINE</h3><p>Verstellbare Beinabschlüsse als Teil unseres Jeans-Konzepts.</p></div></div>
+
+      <section class="station" id="crew" data-side="left">
+        <div class="trail-col">
+          <div class="wp" data-alt="280"><span>03</span><small class="mono">280 m</small></div>
+        </div>
+        <div class="content-col crew">
+          <figure class="pinned photo-crew">
+            <img src="./resources/shredlab-hero.png" alt="SHREDLAB Teamrider in der Luft">
+            <figcaption class="mono">TEAMRIDER · IN DER LUFT</figcaption>
+          </figure>
+          <div class="station-head">
+            <p class="mono kicker">STATION 03 · CREW</p>
+            <h2>REAL RIDERS.<br><span>REAL LINES.</span></h2>
+            <p>SHREDLAB kommt aus der MTB-Kultur. Unsere Teamrider zeigen auf TikTok, wo DROP 001 gefahren wird – Clips, Tricks und Stürze inklusive.</p>
+            <a class="btn btn-solid" href="${TIKTOK}" target="_blank" rel="noopener">@SHREDLABCLOTHINGOFFICIAL <span>↗</span></a>
+          </div>
+        </div>
       </section>
-      <section class="rider-section" id="riders">
-        <div class="rider-copy"><p class="eyebrow">SHREDLAB COMMUNITY</p><h2>REAL RIDERS.<br><span>REAL LINES.</span></h2><p>Unsere Marke kommt aus der MTB-Kultur. Hier zeigen wir bald Clips, Tricks und Momente aus unserer Crew.</p><a href="#about" class="text-link">MORE ABOUT SHREDLAB <span>↗</span></a></div>
-        <div class="rider-image" role="img" aria-label="SHREDLAB Mountainbike Rider"></div>
-      </section>
-      <section class="closing">
-        <p class="eyebrow">THE FIRST DROP IS COMING</p><h2>FIND YOUR<br><span>LINE.</span></h2><a class="button button-light" href="#drop">DISCOVER DROP 001 <span>↗</span></a>
+
+      <section class="station finish" id="ziel" data-side="center">
+        <div class="trail-col"><div class="wp wp-finish" data-alt="0"><span>ZIEL</span><small class="mono">0 m</small></div></div>
+        <div class="content-col">
+          <h2>ENDE DER LINE.<br><span>ANFANG VOM NÄCHSTEN RUN.</span></h2>
+          <p>DROP 001 kommt bald. Folg uns, damit du den Start nicht verpasst.</p>
+          <div class="cartouche-actions center">
+            <a class="btn btn-solid" href="#start">NOCH EIN RUN <span>↑</span></a>
+            <a class="btn btn-ghost" href="${TIKTOK}" target="_blank" rel="noopener">FOLGEN <span>↗</span></a>
+          </div>
+          <div class="legend mono">
+            <strong>LEGENDE</strong>
+            <span><i class="sym sym-square"></i> Blaue Line</span>
+            <span><i class="sym sym-diamond"></i> Schwarze Line</span>
+            <span><i class="sym sym-diamond"></i><i class="sym sym-diamond"></i> Pro Line</span>
+            <span><i class="lg-route"></i> Noch nicht gefahren</span>
+            <span><i class="lg-ridden"></i> Deine Line</span>
+            <span><i class="lg-rider"></i> Du bist hier</span>
+          </div>
+        </div>
       </section>
     </main>
-    <footer class="footer"><a class="wordmark" href="#top">SHRED<span>LAB</span><sup>®</sup></a><p>BUILT TO SHRED.</p><div><a href="#about">ABOUT</a><a href="#drop">SHOP</a><a href="mailto:hello@shredlab.de">CONTACT</a></div><small>© 2026 SHREDLAB. ALL RIGHTS RESERVED. · PREVIEW SHOP</small></footer>
-    <dialog class="product-dialog product-detail-dialog" aria-label="Produktdetails">
+
+    <footer class="footer mono">
+      <a class="wordmark" href="#start">SHREDLAB<sup>®</sup></a>
+      <p>BUILT TO SHRED · MTB / STREETWEAR</p>
+      <a href="${TIKTOK}" target="_blank" rel="noopener">KONTAKT ÜBER TIKTOK ↗</a>
+      <small>© 2026 SHREDLAB · PREVIEW SHOP</small>
+    </footer>
+
+    <div class="hud mono" aria-hidden="true">
+      <span>HÖHE <b class="hud-alt">1.248 m</b></span><span>STRECKE <b class="hud-dist">0,00 km</b></span><i><em class="hud-bar"></em></i>
+    </div>
+
+    <dialog class="product-dialog" aria-labelledby="dialog-title">
       <button class="dialog-close" aria-label="Schließen">×</button>
-      <div class="product-detail-layout">
-        <div class="detail-gallery">
-          <div class="detail-main-frame">
-            <img class="detail-gallery-main" src="./resources/shredlab-black-jeans-gallery.png" alt="SHREDLAB schwarze Baggy Jeans – Vorderseite">
-          </div>
-          <div class="detail-gallery-caption"><span>SHREDLAB® / DROP 001</span><span>BLACK WASH / FRONT VIEW</span></div>
-          <div class="detail-gallery-statement"><p class="eyebrow dark-eyebrow">MADE FOR MOVEMENT</p><h3>READY FOR<br>THE NEXT LINE.</h3><p>Jedes Detail hat seinen Zweck. Entwickelt für Bewegung auf dem Bike und einen Look, der auch danach funktioniert.</p></div>
-        </div>
-        <div class="product-detail-info">
-          <p class="eyebrow dark-eyebrow">SHREDLAB® / DROP 001</p>
-          <h2 class="dialog-title"></h2>
-          <p class="detail-price">PRICE TO BE ANNOUNCED</p>
-          <div class="detail-size-heading"><strong>SIZE</strong><button class="size-guide-toggle" type="button">SIZE GUIDE</button></div>
+      <div class="board">
+        <div class="board-art"></div>
+        <div class="board-info">
+          <header class="sign-head board-grade"></header>
+          <p class="mono board-id"></p>
+          <h2 id="dialog-title" class="board-title"></h2>
+          <p class="board-line"></p>
+          <p class="board-price mono">PREIS FOLGT</p>
+          <div class="size-head mono"><strong>GRÖSSE</strong><button class="size-guide-toggle" type="button">GRÖSSENTABELLE</button></div>
           <div class="size-options" role="group" aria-label="Größe auswählen">
-            <button type="button" data-size="XS">XS</button><button type="button" data-size="S">S</button><button type="button" data-size="M">M</button><button type="button" data-size="L">L</button><button type="button" data-size="XL">XL</button>
+            ${['XS', 'S', 'M', 'L', 'XL'].map(s => `<button type="button" data-size="${s}" aria-pressed="false">${s}</button>`).join('')}
           </div>
-          <div class="size-guide-panel" hidden><strong>SHREDLAB SIZE GUIDE</strong><p>Die genauen Maße für Bundweite und Beinlänge ergänzen wir, sobald das Produktionsmuster vorliegt.</p><div><span>XS – XL</span><span>Maße folgen</span></div></div>
-          <button type="button" class="find-size-toggle">♧ &nbsp; FIND MY SIZE</button>
-          <div class="find-size-panel" hidden>Unser Größenberater kommt, sobald die finalen Jeans-Maße feststehen.</div>
-          <p class="detail-availability"><span></span> DROP 001 — COMING SOON</p>
-          <div class="detail-buy-row"><div class="quantity-control"><button type="button" data-quantity="-1" aria-label="Menge verringern">−</button><span class="quantity-value">1</span><button type="button" data-quantity="1" aria-label="Menge erhöhen">+</button></div><button class="detail-buy-button" type="button" disabled>COMING SOON</button></div>
-          <div class="detail-benefits"><span>↔ &nbsp; RIDER-FOCUSED FIT</span><span>⌁ &nbsp; SECURE ZIP POCKETS</span><span>＋ &nbsp; ADJUSTABLE HEM</span></div>
-          <table class="model-size-table"><thead><tr><th>FIT</th><th>STYLE</th><th>DROP</th></tr></thead><tbody><tr><td>Baggy</td><td>MTB / Streetwear</td><td>001</td></tr></tbody></table>
-          <div class="detail-description"><h3>BAGGY FIT. BUILT TO SHRED.</h3><p class="dialog-description"></p><ul><li>Relaxed baggy silhouette</li><li>Planned zip pockets for riding essentials</li><li>Adjustable leg openings</li><li>SHREDLAB logo on the back right pocket</li></ul></div>
-          <p class="detail-small-note">Produktkonzept – noch nicht bestellbar. Preis, Größenmaße und Verfügbarkeit werden vor dem Verkaufsstart ergänzt.</p>
+          <div class="size-guide-panel" hidden><strong class="mono">SIZE GUIDE</strong><p>Die genauen Maße für Bundweite und Beinlänge kommen, sobald das Produktionsmuster da ist.</p></div>
+          <div class="buy-row">
+            <div class="quantity mono"><button type="button" data-quantity="-1" aria-label="Menge verringern">−</button><span class="quantity-value">1</span><button type="button" data-quantity="1" aria-label="Menge erhöhen">+</button></div>
+            <a class="buy-button mono" aria-disabled="true">TRAIL CLOSED · BALD</a>
+          </div>
+          <ul class="board-features mono"><li>↔ RELAXED BAGGY FIT</li><li>⌁ ZIP POCKETS (GEPLANT)</li><li>＋ VERSTELLBARER BEINABSCHLUSS</li><li>✦ LOGO HINTEN RECHTS</li></ul>
+          <p class="board-note">Produktkonzept – noch nicht bestellbar. Preis, Maße und Verfügbarkeit folgen vor dem Verkaufsstart.</p>
         </div>
       </div>
-      <section class="detail-editorial">
-        <div class="detail-editorial-heading"><p class="eyebrow dark-eyebrow">SHREDLAB / PRODUCT STORY</p><h2>BUILT TO<br><span>SHRED.</span></h2></div>
-        <div class="detail-editorial-copy"><h3>NOT JUST ANOTHER JEAN.</h3><p>Eine lockere Baggy-Silhouette trifft auf funktionale Details: sichere Taschen mit Reißverschluss, ein SHREDLAB-Logo auf der hinteren Tasche und verstellbare Beinabschlüsse.</p><p>Ein Jeans-Konzept für Bikepark-Laps, Street Sessions und alles dazwischen.</p></div>
-      </section>
     </dialog>
   `;
 
-  const menuToggle = app.querySelector<HTMLButtonElement>('.menu-toggle');
-  const nav = app.querySelector<HTMLElement>('.main-nav');
-  menuToggle?.addEventListener('click', () => {
-    const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
-    menuToggle.setAttribute('aria-expanded', String(!isOpen));
-    nav?.classList.toggle('nav-open', !isOpen);
+  // --- navigation (mobile) ---
+  const menuToggle = app.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  const nav = app.querySelector<HTMLElement>('.main-nav')!;
+  const setMenu = (open: boolean) => {
+    menuToggle.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('nav-open', open);
+  };
+  menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true'));
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+  // --- trail map ---
+  initTrail(app.querySelector<HTMLElement>('#map')!, {
+    alt: app.querySelector<HTMLElement>('.hud-alt')!,
+    dist: app.querySelector<HTMLElement>('.hud-dist')!,
+    bar: app.querySelector<HTMLElement>('.hud-bar')!,
   });
 
-  const dialog = app.querySelector<HTMLDialogElement>('.product-dialog');
-  const openProduct = (index: number) => {
-    const product = products[index];
-    if (!product || !dialog) return;
-    dialog.querySelector('.dialog-title')!.textContent = product.name;
-    dialog.querySelector('.dialog-description')!.textContent =
-      product.note +
-      '. Geplant sind ein SHREDLAB-Logo auf der hinteren rechten Tasche, obere Zip-Pockets und praktische Details fürs Biken.';
-    const mainArt = dialog.querySelector<HTMLElement>('.detail-main-art');
-    if (mainArt) {
-      mainArt.classList.remove('black', 'blue', 'indigo');
-      mainArt.classList.add(product.tone);
+  // --- product dialog ---
+  const dialog = app.querySelector<HTMLDialogElement>('.product-dialog')!;
+  const q = <T extends HTMLElement>(s: string) => dialog.querySelector<T>(s)!;
+  const buy = q<HTMLAnchorElement>('.buy-button');
+  let current: Product | null = null;
+  let size = '';
+
+  const refreshBuy = () => {
+    if (current?.buyUrl) {
+      buy.removeAttribute('aria-disabled');
+      buy.href = current.buyUrl;
+      buy.target = '_blank';
+      buy.rel = 'noopener';
+      buy.textContent = size ? `JETZT KAUFEN · ${size}` : 'JETZT KAUFEN';
+    } else {
+      buy.setAttribute('aria-disabled', 'true');
+      buy.removeAttribute('href');
+      buy.textContent = 'TRAIL CLOSED · BALD';
     }
-    dialog.querySelectorAll<HTMLButtonElement>('[data-size]').forEach(sizeButton => sizeButton.classList.remove('selected'));
-    dialog.querySelector('.quantity-value')!.textContent = '1';
-    dialog.showModal();
   };
-  app.querySelectorAll<HTMLElement>('.product-card-clickable').forEach(card => {
-    card.addEventListener('click', () => openProduct(Number(card.dataset.product)));
-    card.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        openProduct(Number(card.dataset.product));
+
+  const openProduct = (index: number) => {
+    const p = products[index];
+    if (!p) return;
+    current = p;
+    size = '';
+    q('.board-art').className = `board-art tone-${p.tone}`;
+    q('.board-art').innerHTML = `${art(p)}<p class="mono board-caption">${p.photo ? `${p.color} · VORNE / HINTEN / DETAILS` : `${p.color} · FARBKONZEPT, FOTO FOLGT`}</p>`;
+    q('.board-grade').className = `sign-head board-grade grade-${p.grade}`;
+    q('.board-grade').innerHTML = `${sym(p.grade)}<span>${p.gradeLabel}</span>`;
+    q('.board-id').textContent = `${p.id} · ${p.color}`;
+    q('.board-title').textContent = p.name;
+    q('.board-line').textContent = p.line;
+    q('.quantity-value').textContent = '1';
+    q('.size-guide-panel').hidden = true;
+    dialog.querySelectorAll<HTMLButtonElement>('[data-size]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    refreshBuy();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  };
+
+  app.querySelectorAll<HTMLElement>('.sign').forEach(card => {
+    const open = () => openProduct(Number(card.dataset.product));
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
       }
     });
   });
-  dialog?.querySelectorAll<HTMLButtonElement>('[data-size]').forEach(button => {
-    button.addEventListener('click', () => {
-      dialog.querySelectorAll('[data-size]').forEach(item => item.classList.remove('selected'));
-      button.classList.add('selected');
-    });
+  dialog.querySelectorAll<HTMLButtonElement>('[data-size]').forEach(b =>
+    b.addEventListener('click', () => {
+      dialog.querySelectorAll('[data-size]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      size = b.dataset.size || '';
+      refreshBuy();
+    })
+  );
+  q('.size-guide-toggle').addEventListener('click', () => {
+    const panel = q('.size-guide-panel');
+    panel.hidden = !panel.hidden;
   });
-  dialog?.querySelector('.size-guide-toggle')?.addEventListener('click', () => {
-    const panel = dialog.querySelector<HTMLElement>('.size-guide-panel');
-    if (panel) panel.hidden = !panel.hidden;
-  });
-  dialog?.querySelector('.find-size-toggle')?.addEventListener('click', () => {
-    const panel = dialog.querySelector<HTMLElement>('.find-size-panel');
-    if (panel) panel.hidden = !panel.hidden;
-  });
-  dialog?.querySelectorAll<HTMLButtonElement>('[data-quantity]').forEach(button => {
-    button.addEventListener('click', () => {
-      const value = dialog.querySelector<HTMLElement>('.quantity-value');
-      if (!value) return;
-      const next = Math.max(1, Math.min(10, Number(value.textContent) + Number(button.dataset.quantity)));
-      value.textContent = String(next);
-    });
-  });
-  app.querySelector('.dialog-close')?.addEventListener('click', () => dialog?.close());
-  dialog?.addEventListener('click', event => {
-    if (event.target === dialog) dialog.close();
+  dialog.querySelectorAll<HTMLButtonElement>('[data-quantity]').forEach(b =>
+    b.addEventListener('click', () => {
+      const v = q('.quantity-value');
+      v.textContent = String(Math.max(1, Math.min(10, Number(v.textContent) + Number(b.dataset.quantity))));
+    })
+  );
+  q('.dialog-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog) dialog.close();
   });
 }
