@@ -104,7 +104,7 @@ if (app) {
       <div class="product-detail-layout">
         <div class="detail-gallery">
           <div class="detail-main-frame">
-            <img class="detail-gallery-main" src="/resources/shredlab-black-jeans-gallery.png" alt="SHREDLAB schwarze Baggy Jeans – Vorderseite">
+            <img class="detail-gallery-main" src="./resources/shredlab-black-jeans-gallery.png" alt="SHREDLAB schwarze Baggy Jeans – Vorderseite">
           </div>
           <div class="detail-gallery-caption"><span>SHREDLAB® / DROP 001</span><span>BLACK WASH / FRONT VIEW</span></div>
           <div class="detail-gallery-statement"><p class="eyebrow dark-eyebrow">MADE FOR MOVEMENT</p><h3>READY FOR<br>THE NEXT LINE.</h3><p>Jedes Detail hat seinen Zweck. Entwickelt für Bewegung auf dem Bike und einen Look, der auch danach funktioniert.</p></div>
